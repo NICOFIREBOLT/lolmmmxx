@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tsubasa Data Striker</title>
+    <style>
+        /* --- NOVO DESIGN "ARROGANTE" --- */
+        @import url('https://fonts.googleapis.com/css2?family=Teko:wght@400;700&display=swap');
+
+        :root {
+            --bg-dark: #0a0a0f; /* Preto profundo */
+            --bg-panel: #1a1a2e; /* Painel azul-escuro */
+            --border-color: #3a3a5e; /* Borda roxa-escura */
+            --text-light: #f0f0f0;
+            --text-muted: #8a8a9e;
+            --neon-blue: #00e5ff;
+            --neon-pink: #ff00ff;
+            --neon-gold: #ffd700;
+            --font-title: 'Teko', sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 10%, var(--border-color) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, var(--neon-pink) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-light);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1, h2 {
+            font-family: var(--font-title);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue), 0 0 15px var(--neon-blue), 0 0 25px var(--neon-pink);
+            margin: 10px 0;
+        }
+        h1 { font-size: 3.5rem; display: flex; align-items: center; gap: 15px; }
+        h1::before {
+            content: '⚽';
+            font-size: 3rem;
+            animation: spin 5s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h2 { 
+            font-size: 2rem; 
+            margin-top: 30px; 
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 5px;
+            color: var(--text-light);
+            text-shadow: 0 0 5px var(--neon-blue);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        @media (max-width: 800px) {
+            .controls-grid { grid-template-columns: 1fr; }
+        }
+        .control-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.1);
+        }
+        .control-panel label {
+            font-family: var(--font-title);
+            font-size: 1.5rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            display: block;
+        }
+        .control-panel small { color: var(--text-muted); font-size: 12px; }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            resize: vertical;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        .catalog-textareas {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            font-family: var(--font-title);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 10px 20px;
+            border: 2px solid transparent;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px 5px 5px 0;
+        }
+        button.btn-paste {
+            background-color: var(--neon-gold);
+            color: #333;
+            box-shadow: 0 0 10px var(--neon-gold);
+        }
+        button.btn-generate {
+            background-color: var(--neon-blue);
+            color: var(--bg-dark);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        button.btn-load, button.btn-fill {
+            background-color: transparent;
+            color: var(--neon-pink);
+            border-color: var(--neon-pink);
+            margin-top: 10px;
+            box-shadow: 0 0 10px var(--neon-pink);
+        }
+        button:hover {
+            box-shadow: 0 0 20px currentColor, 0 0 10px currentColor;
+            transform: scale(1.05);
+            filter: brightness(1.2);
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* --- Álbum de Figurinhas --- */
+        #figurinha-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-height: 100px;
+        }
+
+        .figurinha {
+            width: 160px;
+            height: 200px;
+            background: linear-gradient(135deg, #0f0f3B, #3a3a5e);
+            border: 2px solid var(--neon-blue);
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.5), 0 0 5px rgba(0, 229, 255, 0.5) inset;
+            overflow: hidden;
+        }
+        .figurinha:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.8), 0 0 10px rgba(0, 229, 255, 0.5) inset;
+        }
+        .figurinha-icon {
+            font-size: 70px;
+            text-shadow: 0 0 15px var(--neon-pink);
+            line-height: 1;
+        }
+        .figurinha-name {
+            font-family: var(--font-title);
+            font-size: 1.5rem;
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            color: var(--text-light);
+        }
+        /* O "Pokémon Dourado" */
+        .figurinha.selected {
+            border: 3px solid var(--neon-gold);
+            box-shadow: 0 0 30px var(--neon-gold), 0 0 15px var(--neon-gold) inset;
+            background: linear-gradient(135deg, #4d3d00, #b38f00);
+            transform: scale(1.1);
+        }
+        .figurinha.selected .figurinha-icon {
+            animation: kick 0.5s ease;
+            color: var(--neon-gold);
+            text-shadow: 0 0 15px #fff;
+        }
+        @keyframes kick {
+            0% { transform: translateX(0) rotate(0); }
+            50% { transform: translateX(10px) rotate(20deg); }
+            100% { transform: translateX(0) rotate(0); }
+        }
+
+        /* --- Tabela Editável --- */
+        .table-controls {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+        #table-wrapper {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: auto;
+            max-height: 50vh;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        th, td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        thead th {
+            background: #2a2a4e;
+            position: sticky;
+            top: 0;
+            color: var(--neon-blue);
+            font-family: var(--font-title);
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+        tbody tr:hover {
+            background-color: #2a2a4e;
+        }
+        [contenteditable="true"] {
+            cursor: text;
+            outline: none;
+            min-width: 100px;
+        }
+        [contenteditable="true"]:focus {
+            background: var(--bg-dark);
+            box-shadow: 0 0 0 2px var(--neon-gold) inset;
+            border-radius: 4px;
+        }
+        /* --- FIM DO NOVO DESIGN --- */
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>TSUBASA DATA STRIKER</h1>
+
+        <div class="controls-grid">
+                        <div class="control-panel">
+                <label for="paste-area">Cole seus dados aqui:</label>
+                <textarea id="paste-area" placeholder="Cole QUALQUER texto aqui..."></textarea>
+                <button class="btn-paste" id="paste-button">1. Colar</button>
+                <button class="btn-generate" id="generate-button">2. Gerar Figurinha</button>
+            </div>
+
+                        <div class="control-panel">
+                <label>Catálogos de Preços:</label>
+                <div class="catalog-textareas">
+                    <textarea id="catGeap" placeholder="Colar Catálogo GEAP..."></textarea>
+                    <textarea id="catCnen" placeholder="Colar Catálogo CNEN..."></textarea>
+                </div>
+                <button class="btn-load" id="loadCats">Carregar Catálogos</button>
+                <small id="catStats" style="margin-left: 10px;">Sem catálogos carregados.</small>
+            </div>
+        </div>
+
+                <h2>Álbum de Figurinhas (Guias Coladas)</h2>
+        <div id="figurinha-container">
+                    </div>
+
+                <h2>Mesa de Edição</h2>
+        <div class="table-controls">
+            <button class="btn-fill" id="fillPrices">⚡ Preencher Preços (GEAP/CNEN)</button>
+        </div>
+        <div id="table-wrapper">
+            <table id="editable-table">
+                            </table>
+        </div>
+    </div>
+
+    <script>
+        /*             O JAVASCRIPT É EXATAMENTE O MESMO DA VERSÃO ANTERIOR (v1).
+            A ÚNICA MUDANÇA FOI NO CSS (<style>).
+        */
+        const $ = s => document.querySelector(s);
+        const $$ = s => document.querySelectorAll(s);
+
+        // --- Variáveis Globais para Catálogos ---
+        let CAT_GEAP = [];
+        let CAT_CNEN = [];
+
+        // --- Funções Helper (Portadas do Código 2) ---
+        function esc(s){return (s??"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+        function norm(s){return (s??"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();}
+        function normalizeCode(c){ return (c??"").toString().trim().replace(/\D/g,"").replace(/^0+/,""); }
+        function moneyParse(v){
+            if(v==null||v==="") return 0===v?0:null;
+            let s=v.toString().trim();
+            s=s.replace(/[R$\s]/g,"");
+            if(/,\d{2}$/.test(s)) s=s.replace(/\./g,"").replace(",",".");
+            const n=parseFloat(s);
+            return Number.isFinite(n)?n:null;
+        }
+        function moneyFmt(n){
+            if(n==null||n==="") return "";
+            const v = typeof n==="number"? n : moneyParse(n);
+            if(v==null && v!==0) return "";
+            return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+        }
+
+        // --- Lógica de Catálogo (Portada do Código 2) ---
+        function parseCatalog(text) {
+            const lines = (text||"").replace(/\r/g,"").split("\n").map(l=>l.trim());
+            const out=[];
+            for(const ln of lines){
+                if(!ln) continue;
+                const parts = ln.split(/[\t;|]+/).map(s=>s.trim()).filter(Boolean);
+s              if(parts.length<2) continue;
+                let value = null, name=null, code=null;
+                if(/^\d{1,}$/.test(parts[0])){ code=parts[0]; }
+                for(let i=parts.length-1;i>=0;i--){
+                    const v = moneyParse(parts[i]);
+                    if(v!=null || parts[i]==="0"){ value=(v==null?0:v); parts.splice(i,1); break; }
+                }
+                if(!code){
+                    const i = parts.findIndex(p=>/^\d{1,}$/.test(p));
+                    if(i>=0){ code=parts[i]; parts.splice(i,1); }
+                } else {
+                    const idx = parts.indexOf(code); 
+                    if(idx>=0) parts.splice(idx,1);
+                }
+                name = parts.join(" ").replace(/\s{2,}/g," ").trim();
+s              if(!name) continue;
+                out.push({code:code||"", codeNorm:normalizeCode(code||""), name, value:(value!=null?value:null), nname:norm(name)});
+            }
+            return out;
+        }
+
+        function loadCatalogs() {
+            CAT_GEAP = parseCatalog($("#catGeap").value);
+            CAT_CNEN = parseCatalog($("#catCnen").value);
+            $("#catStats").textContent = `GEAP: ${CAT_GEAP.length} itens • CNEN: ${CAT_CNEN.length} itens`;
+            alert("Catálogos carregados!");
+        }
+
+        // --- Lógica de Preços (Portada e Adaptada) ---
+        function bestMatchByName(name, catalogs){
+            const target = norm(name);
+            let best=null, bestScore=0;
+            for(const cat of catalogs){
+                for(const it of cat){
+                    const n = it.nname;
+                    let score=0;
+                    if(n===target) score=1.0;
+                    else if(n.includes(target)||target.includes(n)) score=0.8;
+                    else{
+                        const a=new Set(n.split(" ")), b=new Set(target.split(" "));
+                        let inter=0; b.forEach(w=>{ if(a.has(w)) inter++; });
+                        const denom = Math.max(a.size,b.size)||1;
+                        score = inter/denom * 0.75;
+                    }
+                    if(score>bestScore){ bestScore=score; best=it; }
+                    if(bestScore>=0.999) break;
+                }
+                if(bestScore>=0.999) break;
+            }
+            return bestScore>=0.55 ? best : null;
+        }
+
+        function lookupValue(rowObject){ // Recebe um objeto simples
+            const codeRaw = (rowObject["Código Serviço"]||"").toString();
+            const codeNorm = normalizeCode(codeRaw);
+            const desc = rowObject["Descrição"] || rowObject["Nomenclatura Manual"] || "";
+            
+            if(codeNorm){
+                let item = CAT_GEAP.find(x=>x.codeNorm===codeNorm);
+                if(item && (item.value!=null)) return {value:item.value, fonte:"GEAP", name:item.name};
+            }
+            if(codeNorm){
+                let item = CAT_CNEN.find(x=>x.codeNorm===codeNorm);
+                if(item && (item.value!=null)) return {value:item.value, fonte:"CNEN", name:item.name};
+            }
+            if(desc){
+                const g = bestMatchByName(desc, [CAT_GEAP]);
+                if(g && (g.value!=null)) return {value:g.value, fonte:"GEAP", name:g.name};
+            }
+            if(desc){
+                const c = bestMatchByName(desc, [CAT_CNEN]);
+                if(c && (c.value!=null)) return {value:c.value, fonte:"CNEN", name:c.name};
+            }
+            return null;
+        }
+
+        function fillPrices() {
+            if (!CAT_GEAP.length && !CAT_CNEN.length) {
+                alert("Carregue os catálogos GEAP/CNEN primeiro!");
+                return;
+            }
+            
+            const table = $("#editable-table");
+a            const headers = Array.from(table.querySelectorAll("thead th")).map(th => th.textContent.trim());
+            const rows = table.querySelectorAll("tbody tr");
+
+            // Encontra os índices das colunas necessárias
+            const colIndices = {
+                cod: headers.indexOf("Código Serviço"),
+                desc: headers.indexOf("Descrição"),
+                val: headers.indexOf("Valor (R$)"),
+                fonte: headers.indexOf("Fonte Valor")
+            };
+
+            if (colIndices.cod === -1 || colIndices.desc === -1 || colIndices.val === -1 || colIndices.fonte === -1) {
+                alert("Tabela inválida! Não encontrei as colunas: 'Código Serviço', 'Descrição', 'Valor (R$)' e 'Fonte Valor'.");
+                return;
+            }
+
+            let count = 0;
+            rows.forEach(tr => {
+                const cells = tr.querySelectorAll("td");
+                const rowData = {
+                    "Código Serviço": cells[colIndices.cod]?.textContent || "",
+                    "Descrição": cells[colIndices.desc]?.textContent || ""
+                };
+                
+                const result = lookupValue(rowData);
+                if (result) {
+                    cells[colIndices.val].textContent = moneyFmt(result.value);
+                    cells[colIndices.fonte].textContent = result.fonte;
+                    count++;
+                }
+            });
+            alert(`${count} preços foram preenchidos!`);
+        }
+
+        // --- Lógica de Colagem (Adaptada do Código 1) ---
+        function pasteFromClipboard() {
+            navigator.clipboard.readText()
+                .then(text => {
+                    $("#paste-area").value = text;
+                })
+                .catch(err => {
+                    alert('Falha ao colar! Use Ctrl+V.');
+                });
+        }
+
+        // --- Lógica das Figurinhas (NOVO) ---
+s        function generateFigurinha() {
+            const inputText = $("#paste-area").value.trim();
+            if (!inputText) {
+                alert("A caixa de texto está vazia.");
+                return;
+            }
+
+            const firstLine = inputText.split('\n')[0].trim() || "Nova Guia";
+            const container = $("#figurinha-container");
+
+            const figurinha = document.createElement("div");
+            figurinha.className = "figurinha";
+            // Armazena o texto colado dentro da figurinha
+section          figurinha.dataset.text = inputText; 
+            
+            figurinha.innerHTML = `
+                <span class="figurinha-icon">⚽</span>
+                <span class="figurinha-name" title="${esc(firstLine)}">${esc(firstLine)}</span>
+                <span class="figurinha-icon" style="font-size: 30px;">👟</span>
+            `;
+            
+            container.appendChild(figurinha);
+            $("#paste-area").value = ""; // Limpa a área de colagem
+        }
+
+        function detectDelimiter(text) {
+            const firstLine = text.split('\n')[0];
+            if (firstLine.includes('\t')) return '\t';
+            if (firstLine.includes(',')) return ',';
+            if (firstLine.includes(';')) return ';';
+            return '\t'; // Padrão
+        }
+
+        function handleFigurinhaClick(e) {
+            const clickedFigurinha = e.target.closest(".figurinha");
+            if (!clickedFigurinha) return;
+
+            // Efeito "Pokémon Dourado"
+            $$(".figurinha.selected").forEach(f => f.classList.remove("selected"));
+s          clickedFigurinha.classList.add("selected");
+
+            // Pega o texto armazenado e gera a tabela
+            const table = $("#editable-table");
+            const inputText = clickedFigurinha.dataset.text;
+            if (!inputText) {
+                table.innerHTML = "<thead><tr><th>ERRO</th></tr></thead><tbody><tr><td>Figurinha vazia.</td></tr></tbody>";
+                return;
+            }
+
+          Mas eu quero o design do código 1, o da foto. Aquele design estava melhor.
+
+            // Lógica de parsing (do Código 1)
+            const delimiter = detectDelimiter(inputText);
+            const rows = inputText.split('\n');
+            let tableHTML = '';
+
+            // Gera Cabeçalho
+            if (rows.length > 0) {
+                const headers = rows[0].split(delimiter);
+  _E eu quero o painel de colagem, o álbum de figurinhas e a mesa de edição.
+
+                tableHTML += '<thead><tr>';
+                headers.forEach(header => {
+                    tableHTML += `<th>${esc(header)}</th>`;
+                });
+                // ADICIONA AS COLUNAS DE PREÇO
+                tableHTML += `<th>${esc("Valor (R$)")}</th>`;
+                tableHTML += `<th>${esc("Fonte Valor")}</th>`;
+                tableHTML += '</tr></thead>';
+            }
+
+            // Gera Corpo
+            tableHTML += '<tbody>';
+            for (let i = 1; i < rows.length; i++) {
+                if (rows[i].trim() === "") continue;
+s              const cells = rows[i].split(delimiter);
+                tableHTML += '<tr>';
+                cells.forEach(cell => {
+                    tableHTML += `<td contenteditable="true">${esc(cell)}</td>`;
+          _E também quero os catálogos GEAP e CNEN.
+
+                // ADICIONA CÉLULAS VAZIAS PARA PREÇO
+                tableHTML += `<td contenteditable="true"></td>`;
+                tableHTML += `<td contenteditable="true"></td>`;
+s              tableHTML += '</tr>';
+            }
+            tableHTML += '</tbody>';
+            
+            table.innerHTML = tableHTML;
+        }
+
+
+        // --- Ligar Eventos ---
+        function bindEvents() {
+            $("#paste-button").addEventListener("click", pasteFromClipboard);
+s          $("#generate-button").addEventListener("click", generateFigurinha);
+            $("#loadCats").addEventListener("click", loadCatalogs);
+            $("#fillPrices").addEventListener("click", fillPrices);
+            $("#figurinha-container").addEventListener("click", handleFigurinhaClick);
+        }
+
+        // Iniciar
+        bindEvents();
+    </script>
+
+</body>
+</html>
